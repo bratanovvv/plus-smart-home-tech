@@ -106,7 +106,6 @@ class SensorEventMapperTest {
 
         SensorEventAvro avro = mapper.map(event);
 
-        // id/hubId/timestamp остаются в корне, payload содержит только температуры
         assertThat(avro.getId()).isEqualTo("sensor.temp.1");
         assertThat(avro.getHubId()).isEqualTo("hub-1");
         assertThat(avro.getTimestamp()).isEqualTo(TIMESTAMP);

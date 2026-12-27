@@ -2,35 +2,35 @@
 protocol SensorEventProtocol {
 
     record ClimateSensorAvro {
-        int temperature_c;                  // Температура, °C
-        int humidity;                       // Влажность
-        int co2_level;                      // Уровень CO2
+        int temperature_c;
+        int humidity;
+        int co2_level;
     }
 
     record LightSensorAvro {
-        int link_quality;                   // Качество сигнала связи
-        int luminosity;                     // Уровень освещённости
+        int link_quality;
+        int luminosity;
     }
 
     record MotionSensorAvro {
-        int link_quality;                   // Качество сигнала связи
-        boolean motion;                     // Зафиксировано ли движение
-        int voltage;                        // Уровень напряжения
+        int link_quality;
+        boolean motion;
+        int voltage;
     }
 
     record SwitchSensorAvro {
-        boolean state;                      // Состояние: включён/выключен
+        boolean state;
     }
 
     record TemperatureSensorAvro {
-        int temperature_c;                  // Температура, °C
-        int temperature_f;                  // Температура, °F
+        int temperature_c;
+        int temperature_f;
     }
 
     record SensorEventAvro {
-        string id;                          // Идентификатор сенсора
-        string hubId;                       // Идентификатор хаба
-        timestamp_ms timestamp;             // Метка времени события
+        string id;
+        string hubId;
+        timestamp_ms timestamp;
         union { ClimateSensorAvro, LightSensorAvro, MotionSensorAvro, SwitchSensorAvro, TemperatureSensorAvro } payload;
     }
 

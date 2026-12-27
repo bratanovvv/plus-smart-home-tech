@@ -55,7 +55,6 @@ class ScenarioConditionValueTest {
     void shouldRejectOtherTypes() {
         assertThat(valueIsValid(condition("oops"))).isFalse();
         assertThat(valueIsValid(condition(1.5))).isFalse();
-        // число за пределами int Jackson распознаёт как Long — тоже невалидно
         assertThat(valueIsValid(condition(Long.MAX_VALUE))).isFalse();
     }
 

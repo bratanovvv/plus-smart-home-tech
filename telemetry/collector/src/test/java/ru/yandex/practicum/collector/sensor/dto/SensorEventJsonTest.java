@@ -1,6 +1,7 @@
 package ru.yandex.practicum.collector.sensor.dto;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.exc.InvalidTypeIdException;
 import org.junit.jupiter.api.Test;
 import ru.yandex.practicum.collector.sensor.dto.impl.ClimateSensorEvent;
 import ru.yandex.practicum.collector.sensor.dto.impl.LightSensorEvent;
@@ -104,7 +105,6 @@ class SensorEventJsonTest {
 
         SensorEvent event = objectMapper.readValue(json, SensorEvent.class);
 
-        // дефолтное время подставляет SensorEventMapper (см. SensorEventMapperTest)
         assertThat(event.getTimestamp()).isNull();
     }
 
@@ -128,7 +128,7 @@ class SensorEventJsonTest {
                 """;
 
         assertThatThrownBy(() -> objectMapper.readValue(json, SensorEvent.class))
-                .isInstanceOf(com.fasterxml.jackson.databind.exc.InvalidTypeIdException.class);
+                .isInstanceOf(InvalidTypeIdException.class);
     }
 
     @Test
@@ -138,6 +138,6 @@ class SensorEventJsonTest {
                 """;
 
         assertThatThrownBy(() -> objectMapper.readValue(json, SensorEvent.class))
-                .isInstanceOf(com.fasterxml.jackson.databind.exc.InvalidTypeIdException.class);
+                .isInstanceOf(InvalidTypeIdException.class);
     }
 }

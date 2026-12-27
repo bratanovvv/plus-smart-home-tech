@@ -5,6 +5,7 @@ import org.apache.kafka.clients.producer.Callback;
 import org.apache.kafka.clients.producer.MockProducer;
 import org.apache.kafka.clients.producer.Producer;
 import org.apache.kafka.clients.producer.ProducerRecord;
+import org.apache.kafka.clients.producer.RecordMetadata;
 import org.apache.kafka.common.errors.TimeoutException;
 import org.apache.kafka.common.serialization.StringSerializer;
 import org.junit.jupiter.api.Test;
@@ -59,7 +60,6 @@ class EventProducerTest {
 
         assertThatCode(() -> eventProducer.send("telemetry.hubs.v1", "hub-1", hubEvent()))
                 .doesNotThrowAnyException();
-        // доставка завершается ошибкой уже после ответа на HTTP-запрос
         assertThat(mockProducer.errorNext(new TimeoutException("брокер недоступен"))).isTrue();
     }
 
@@ -78,15 +78,13 @@ class EventProducerTest {
 
     @Test
     void shouldPropagateCallbackFailureAsPublishingException() {
-        // kafka-clients при ошибках ApiException (таймаут метаданных и т.п.)
-        // не бросает исключение из send(), а вызывает callback и возвращает failed Future
         @SuppressWarnings("unchecked")
         Producer<String, SpecificRecordBase> producer = mock(Producer.class);
         when(producer.send(any(ProducerRecord.class), any(Callback.class))).thenAnswer(invocation -> {
             Callback callback = invocation.getArgument(1);
             callback.onCompletion(null,
                     new TimeoutException("Topic telemetry.hubs.v1 not present in metadata after 10000 ms."));
-            return new CompletableFuture<org.apache.kafka.clients.producer.RecordMetadata>();
+            return new CompletableFuture<RecordMetadata>();
         });
         EventProducer eventProducer = new EventProducer(producer);
 

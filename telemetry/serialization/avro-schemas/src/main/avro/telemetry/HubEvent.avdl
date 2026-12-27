@@ -18,40 +18,40 @@ protocol HubEventProtocol {
     }
 
     record DeviceAddedEventAvro {
-        string id;                          // Идентификатор устройства
-        DeviceTypeAvro type;                // Тип устройства
+        string id;
+        DeviceTypeAvro type;
     }
 
     record DeviceRemovedEventAvro {
-        string id;                          // Идентификатор устройства
+        string id;
     }
 
     record ScenarioConditionAvro {
-        string sensor_id;                   // Идентификатор датчика
-        ConditionTypeAvro type;             // Тип условия
-        ConditionOperationAvro operation;   // Операция сравнения
-        union { null, int, boolean } value = null;  // Значение для сравнения
+        string sensor_id;
+        ConditionTypeAvro type;
+        ConditionOperationAvro operation;
+        union { null, int, boolean } value = null;
     }
 
     record DeviceActionAvro {
-        string sensor_id;                   // Идентификатор устройства
-        ActionTypeAvro type;                // Тип действия
-        union { null, int } value = null;   // Устанавливаемое значение (если применимо)
+        string sensor_id;
+        ActionTypeAvro type;
+        union { null, int } value = null;
     }
 
     record ScenarioAddedEventAvro {
-        string name;                        // Название сценария (уникально в рамках хаба)
-        array<ScenarioConditionAvro> conditions;    // Условия активации
-        array<DeviceActionAvro> actions;            // Действия при активации
+        string name;
+        array<ScenarioConditionAvro> conditions;
+        array<DeviceActionAvro> actions;
     }
 
     record ScenarioRemovedEventAvro {
-        string name;                        // Название сценария
+        string name;
     }
 
     record HubEventAvro {
-        string hub_id;                      // Идентификатор хаба
-        timestamp_ms timestamp;             // Метка времени события
+        string hub_id;
+        timestamp_ms timestamp;
         union { DeviceAddedEventAvro, DeviceRemovedEventAvro, ScenarioAddedEventAvro, ScenarioRemovedEventAvro } payload;
     }
 

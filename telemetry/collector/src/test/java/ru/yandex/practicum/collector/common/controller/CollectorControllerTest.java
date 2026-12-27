@@ -9,6 +9,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultMatcher;
 import ru.yandex.practicum.collector.CollectorController;
 import ru.yandex.practicum.collector.common.exception.EventPublishingException;
 import ru.yandex.practicum.collector.hub.HubEventService;
@@ -73,12 +74,7 @@ class CollectorControllerTest {
                                  "actions":[{"sensorId":"s2","type":"ACTIVATE"}]}
                                 """))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.timestamp").exists())
-                .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.error").value("Bad Request"))
-                .andExpect(jsonPath("$.message").value("Запрос не прошёл валидацию"))
-                .andExpect(jsonPath("$.path").value("/events/hubs"))
-                .andExpect(jsonPath("$.errors").isArray())
+                .andExpect(unifiedBody(400, "Bad Request", "Запрос не прошёл валидацию", "/events/hubs"))
                 .andExpect(jsonPath("$.errors[0].field").value("name"));
     }
 
@@ -90,11 +86,7 @@ class CollectorControllerTest {
                                 {"id":"s","hubId":"h","type":"UNKNOWN"}
                                 """))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.error").value("Bad Request"))
-                .andExpect(jsonPath("$.message").value("Некорректное тело запроса"))
-                .andExpect(jsonPath("$.path").value("/events/sensors"))
-                .andExpect(jsonPath("$.errors").isArray());
+                .andExpect(unifiedBody(400, "Bad Request", "Некорректное тело запроса", "/events/sensors"));
     }
 
     @Test
@@ -103,22 +95,14 @@ class CollectorControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"hubId\":"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.error").value("Bad Request"))
-                .andExpect(jsonPath("$.message").value("Некорректное тело запроса"))
-                .andExpect(jsonPath("$.path").value("/events/sensors"))
-                .andExpect(jsonPath("$.errors").isArray());
+                .andExpect(unifiedBody(400, "Bad Request", "Некорректное тело запроса", "/events/sensors"));
     }
 
     @Test
     void shouldReturn405WithUnifiedBodyOnWrongMethod() throws Exception {
         mvc.perform(get("/events/sensors"))
                 .andExpect(status().isMethodNotAllowed())
-                .andExpect(jsonPath("$.status").value(405))
-                .andExpect(jsonPath("$.error").value("Method Not Allowed"))
-                .andExpect(jsonPath("$.message").value("Запрос отклонён"))
-                .andExpect(jsonPath("$.path").value("/events/sensors"))
-                .andExpect(jsonPath("$.errors").isArray());
+                .andExpect(unifiedBody(405, "Method Not Allowed", "Запрос отклонён", "/events/sensors"));
     }
 
     @Test
@@ -127,22 +111,14 @@ class CollectorControllerTest {
                         .contentType(MediaType.TEXT_PLAIN)
                         .content("{}"))
                 .andExpect(status().isUnsupportedMediaType())
-                .andExpect(jsonPath("$.status").value(415))
-                .andExpect(jsonPath("$.error").value("Unsupported Media Type"))
-                .andExpect(jsonPath("$.message").value("Запрос отклонён"))
-                .andExpect(jsonPath("$.path").value("/events/sensors"))
-                .andExpect(jsonPath("$.errors").isArray());
+                .andExpect(unifiedBody(415, "Unsupported Media Type", "Запрос отклонён", "/events/sensors"));
     }
 
     @Test
     void shouldReturn404WithUnifiedBodyOnUnknownPath() throws Exception {
         mvc.perform(get("/events/unknown"))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.status").value(404))
-                .andExpect(jsonPath("$.error").value("Not Found"))
-                .andExpect(jsonPath("$.message").value("Запрос отклонён"))
-                .andExpect(jsonPath("$.path").value("/events/unknown"))
-                .andExpect(jsonPath("$.errors").isArray());
+                .andExpect(unifiedBody(404, "Not Found", "Запрос отклонён", "/events/unknown"));
     }
 
     @ParameterizedTest
@@ -152,11 +128,7 @@ class CollectorControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.error").value("Bad Request"))
-                .andExpect(jsonPath("$.message").value("Запрос не прошёл валидацию"))
-                .andExpect(jsonPath("$.path").value("/events/sensors"))
-                .andExpect(jsonPath("$.errors").isArray())
+                .andExpect(unifiedBody(400, "Bad Request", "Запрос не прошёл валидацию", "/events/sensors"))
                 .andExpect(jsonPath("$.errors[0].field").value(field));
     }
 
@@ -263,11 +235,7 @@ class CollectorControllerTest {
                                 {"id":"s","hubId":"h","type":"SWITCH_SENSOR_EVENT","state":true}
                                 """))
                 .andExpect(status().isInternalServerError())
-                .andExpect(jsonPath("$.status").value(500))
-                .andExpect(jsonPath("$.error").value("Internal Server Error"))
-                .andExpect(jsonPath("$.message").value("Внутренняя ошибка сервера"))
-                .andExpect(jsonPath("$.path").value("/events/sensors"))
-                .andExpect(jsonPath("$.errors").isArray());
+                .andExpect(unifiedBody(500, "Internal Server Error", "Внутренняя ошибка сервера", "/events/sensors"));
     }
 
     @Test
@@ -281,10 +249,16 @@ class CollectorControllerTest {
                                 {"hubId":"hub-1","type":"DEVICE_REMOVED","id":"sensor.light.3"}
                                 """))
                 .andExpect(status().isServiceUnavailable())
-                .andExpect(jsonPath("$.status").value(503))
-                .andExpect(jsonPath("$.error").value("Service Unavailable"))
-                .andExpect(jsonPath("$.message").value("Kafka недоступна, событие не сохранено"))
-                .andExpect(jsonPath("$.path").value("/events/hubs"))
-                .andExpect(jsonPath("$.errors").isArray());
+                .andExpect(unifiedBody(503, "Service Unavailable",
+                        "Kafka недоступна, событие не сохранено", "/events/hubs"));
+    }
+
+    private static ResultMatcher unifiedBody(int status, String error, String message, String path) {
+        return ResultMatcher.matchAll(
+                jsonPath("$.status").value(status),
+                jsonPath("$.error").value(error),
+                jsonPath("$.message").value(message),
+                jsonPath("$.path").value(path),
+                jsonPath("$.errors").isArray());
     }
 }

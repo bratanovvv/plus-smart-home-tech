@@ -1,6 +1,7 @@
 package ru.yandex.practicum.collector.hub.dto;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.exc.InvalidTypeIdException;
 import org.junit.jupiter.api.Test;
 import ru.yandex.practicum.collector.hub.dto.impl.DeviceAddedEvent;
 import ru.yandex.practicum.collector.hub.dto.impl.DeviceRemovedEvent;
@@ -98,7 +99,6 @@ class HubEventJsonTest {
 
         HubEvent event = objectMapper.readValue(json, HubEvent.class);
 
-        // дефолтное время подставляет HubEventMapper (см. HubEventMapperTest)
         assertThat(event.getTimestamp()).isNull();
     }
 
@@ -109,6 +109,6 @@ class HubEventJsonTest {
                 """;
 
         assertThatThrownBy(() -> objectMapper.readValue(json, HubEvent.class))
-                .isInstanceOf(com.fasterxml.jackson.databind.exc.InvalidTypeIdException.class);
+                .isInstanceOf(InvalidTypeIdException.class);
     }
 }

@@ -27,20 +27,26 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 class GeneralAvroSerializerTest {
 
+    private static final Instant TIMESTAMP = Instant.parse("2024-08-06T15:11:24.157Z");
+
     private final GeneralAvroSerializer serializer = new GeneralAvroSerializer();
 
-    @Test
-    void shouldRoundtripSensorEvent() throws Exception {
-        SensorEventAvro original = SensorEventAvro.newBuilder()
+    private static SensorEventAvro motionSensorEvent() {
+        return SensorEventAvro.newBuilder()
                 .setId("sensor.motion.1")
                 .setHubId("hub-1")
-                .setTimestamp(Instant.parse("2024-08-06T15:11:24.157Z"))
+                .setTimestamp(TIMESTAMP)
                 .setPayload(MotionSensorAvro.newBuilder()
                         .setLinkQuality(80)
                         .setMotion(true)
                         .setVoltage(3000)
                         .build())
                 .build();
+    }
+
+    @Test
+    void shouldRoundtripSensorEvent() throws Exception {
+        SensorEventAvro original = motionSensorEvent();
 
         byte[] bytes = serializer.serialize("telemetry.sensors.v1", original);
 
@@ -54,7 +60,7 @@ class GeneralAvroSerializerTest {
     void shouldRoundtripHubEventWithScenario() throws Exception {
         HubEventAvro original = HubEventAvro.newBuilder()
                 .setHubId("hub-1")
-                .setTimestamp(Instant.parse("2024-08-06T15:11:24.157Z"))
+                .setTimestamp(TIMESTAMP)
                 .setPayload(ScenarioAddedEventAvro.newBuilder()
                         .setName("Автосвет (коридор)")
                         .setConditions(List.of(
@@ -97,29 +103,16 @@ class GeneralAvroSerializerTest {
 
     @Test
     void shouldSerializeConcurrentlyWithoutDataRace() throws Exception {
-        SensorEventAvro original = SensorEventAvro.newBuilder()
-                .setId("sensor.motion.1")
-                .setHubId("hub-1")
-                .setTimestamp(Instant.parse("2024-08-06T15:11:24.157Z"))
-                .setPayload(MotionSensorAvro.newBuilder()
-                        .setLinkQuality(80)
-                        .setMotion(true)
-                        .setVoltage(3000)
-                        .build())
-                .build();
-        byte[] expected = serializer.serialize("telemetry.sensors.v1", original);
+        byte[] expected = serializer.serialize("telemetry.sensors.v1", motionSensorEvent());
 
-        ExecutorService executor = Executors.newFixedThreadPool(4);
-        try {
+        try (ExecutorService executor = Executors.newFixedThreadPool(4)) {
             List<Future<byte[]>> futures = new ArrayList<>();
             for (int i = 0; i < 16; i++) {
-                futures.add(executor.submit(() -> serializer.serialize("telemetry.sensors.v1", original)));
+                futures.add(executor.submit(() -> serializer.serialize("telemetry.sensors.v1", motionSensorEvent())));
             }
             for (Future<byte[]> future : futures) {
                 assertArrayEquals(expected, future.get());
             }
-        } finally {
-            executor.shutdownNow();
         }
     }
 }
