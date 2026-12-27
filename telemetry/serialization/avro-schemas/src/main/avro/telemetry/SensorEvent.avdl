@@ -1,4 +1,37 @@
 @namespace("ru.yandex.practicum.kafka.telemetry.event")
 protocol SensorEventProtocol {
 
+    record ClimateSensorAvro {
+        int temperature_c;                  // Температура, °C
+        int humidity;                       // Влажность
+        int co2_level;                      // Уровень CO2
+    }
+
+    record LightSensorAvro {
+        int link_quality;                   // Качество сигнала связи
+        int luminosity;                     // Уровень освещённости
+    }
+
+    record MotionSensorAvro {
+        int link_quality;                   // Качество сигнала связи
+        boolean motion;                     // Зафиксировано ли движение
+        int voltage;                        // Уровень напряжения
+    }
+
+    record SwitchSensorAvro {
+        boolean state;                      // Состояние: включён/выключен
+    }
+
+    record TemperatureSensorAvro {
+        int temperature_c;                  // Температура, °C
+        int temperature_f;                  // Температура, °F
+    }
+
+    record SensorEventAvro {
+        string id;                          // Идентификатор сенсора
+        string hubId;                       // Идентификатор хаба
+        timestamp_ms timestamp;             // Метка времени события
+        union { ClimateSensorAvro, LightSensorAvro, MotionSensorAvro, SwitchSensorAvro, TemperatureSensorAvro } payload;
+    }
+
 }

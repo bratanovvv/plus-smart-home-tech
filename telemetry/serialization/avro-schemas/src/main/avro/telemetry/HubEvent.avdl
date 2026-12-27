@@ -1,4 +1,58 @@
 @namespace("ru.yandex.practicum.kafka.telemetry.event")
 protocol HubEventProtocol {
 
+    enum DeviceTypeAvro {
+        MOTION_SENSOR, TEMPERATURE_SENSOR, LIGHT_SENSOR, CLIMATE_SENSOR, SWITCH_SENSOR
+    }
+
+    enum ConditionTypeAvro {
+        MOTION, LUMINOSITY, SWITCH, TEMPERATURE, CO2LEVEL, HUMIDITY
+    }
+
+    enum ConditionOperationAvro {
+        EQUALS, GREATER_THAN, LOWER_THAN
+    }
+
+    enum ActionTypeAvro {
+        ACTIVATE, DEACTIVATE, INVERSE, SET_VALUE
+    }
+
+    record DeviceAddedEventAvro {
+        string id;                          // Идентификатор устройства
+        DeviceTypeAvro type;                // Тип устройства
+    }
+
+    record DeviceRemovedEventAvro {
+        string id;                          // Идентификатор устройства
+    }
+
+    record ScenarioConditionAvro {
+        string sensor_id;                   // Идентификатор датчика
+        ConditionTypeAvro type;             // Тип условия
+        ConditionOperationAvro operation;   // Операция сравнения
+        union { null, int, boolean } value = null;  // Значение для сравнения
+    }
+
+    record DeviceActionAvro {
+        string sensor_id;                   // Идентификатор устройства
+        ActionTypeAvro type;                // Тип действия
+        union { null, int } value = null;   // Устанавливаемое значение (если применимо)
+    }
+
+    record ScenarioAddedEventAvro {
+        string name;                        // Название сценария (уникально в рамках хаба)
+        array<ScenarioConditionAvro> conditions;    // Условия активации
+        array<DeviceActionAvro> actions;            // Действия при активации
+    }
+
+    record ScenarioRemovedEventAvro {
+        string name;                        // Название сценария
+    }
+
+    record HubEventAvro {
+        string hub_id;                      // Идентификатор хаба
+        timestamp_ms timestamp;             // Метка времени события
+        union { DeviceAddedEventAvro, DeviceRemovedEventAvro, ScenarioAddedEventAvro, ScenarioRemovedEventAvro } payload;
+    }
+
 }
