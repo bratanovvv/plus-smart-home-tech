@@ -10,7 +10,10 @@ import org.springframework.stereotype.Component;
 import ru.yandex.practicum.collector.common.exception.EventPublishingException;
 
 import java.time.Duration;
-import java.util.concurrent.atomic.AtomicReference;
+import java.time.Instant;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 @Slf4j
 @Component
@@ -22,27 +25,18 @@ public class EventProducer {
         this.producer = producer;
     }
 
-    public void send(String topic, String hubId, SpecificRecordBase event) {
-        String eventType = event.getClass().getSimpleName();
-        AtomicReference<Exception> immediateFailure = new AtomicReference<>();
+    public void send(String topic, String hubId, Instant timestamp, SpecificRecordBase event) {
+        ProducerRecord<String, SpecificRecordBase> record =
+                new ProducerRecord<>(topic, null, timestamp.toEpochMilli(), hubId, event);
         try {
-            producer.send(new ProducerRecord<>(topic, hubId, event), (metadata, exception) -> {
-                if (exception != null) {
-                    log.error("Событие {} (hubId={}) не доставлено в топик {}: {}",
-                            eventType, hubId, topic, exception.getMessage(), exception);
-                    immediateFailure.compareAndSet(null, exception);
-                } else if (log.isDebugEnabled()) {
-                    log.debug("Событие {} (hubId={}) записано в топик {}: партиция {}, offset {}",
-                            eventType, hubId, topic, metadata.partition(), metadata.offset());
-                }
-            });
-        } catch (KafkaException | IllegalStateException e) {
-            log.error("Ошибка при отправке события {} (hubId={}) в топик {}", eventType, hubId, topic, e);
+            producer.send(record).get(5, TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new EventPublishingException("Отправка события в Kafka прервана", e);
+        } catch (ExecutionException e) {
+            throw new EventPublishingException("Ошибка отправки в Kafka", e.getCause());
+        } catch (TimeoutException | KafkaException | IllegalStateException e) {
             throw new EventPublishingException("Не удалось отправить событие в Kafka", e);
-        }
-        Exception failure = immediateFailure.get();
-        if (failure != null) {
-            throw new EventPublishingException("Продюсер не смог принять событие: " + failure.getMessage(), failure);
         }
     }
 

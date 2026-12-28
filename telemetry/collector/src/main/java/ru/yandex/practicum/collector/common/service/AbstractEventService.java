@@ -5,6 +5,8 @@ import ru.yandex.practicum.collector.common.dto.DeviceEvent;
 import ru.yandex.practicum.collector.common.kafka.EventProducer;
 import ru.yandex.practicum.collector.common.mapper.EventMapper;
 
+import java.time.Instant;
+
 public abstract class AbstractEventService<E extends DeviceEvent, A extends SpecificRecordBase> {
 
     private final EventMapper<E, A> mapper;
@@ -20,6 +22,9 @@ public abstract class AbstractEventService<E extends DeviceEvent, A extends Spec
     }
 
     public void collect(E event) {
-        producer.send(topic, event.getHubId(), mapper.map(event));
+        if (event.getTimestamp() == null) {
+            event.setTimestamp(Instant.now());
+        }
+        producer.send(topic, event.getHubId(), event.getTimestamp(), mapper.map(event));
     }
 }
