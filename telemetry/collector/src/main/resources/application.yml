@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: collector
+  jackson:
+    deserialization:
+      accept-float-as-int: false
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+
+server:
+  port: 8080
+  shutdown: graceful
+
+collector:
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    topics:
+      sensors-topic: ${TELEMETRY_SENSORS_TOPIC:telemetry.sensors.v1}
+      hubs-topic: ${TELEMETRY_HUBS_TOPIC:telemetry.hubs.v1}
